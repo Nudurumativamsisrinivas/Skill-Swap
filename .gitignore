@@ -1,0 +1,38 @@
+# IDEs and Editors
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Java / Maven Build
+backend/target/
+backend/data/
+backend/uploads/
+backend/src/main/resources/application-dev.yml
+*.class
+*.jar
+*.war
+*.ear
+*.log
+*.mv.db
+*.trace.db
+
+# Node / React Build
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+.env
+.env.local
+.env.production
+.env.development
+
+# OS Files
+.DS_Store
+Thumbs.db
