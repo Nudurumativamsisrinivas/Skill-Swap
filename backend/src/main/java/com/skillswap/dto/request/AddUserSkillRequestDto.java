@@ -13,8 +13,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AddUserSkillRequestDto {
 
-    @NotNull(message = "Skill ID is required")
     private Long skillId;
+
+    private String skillName;
+
+    private Long categoryId;
 
     @NotNull(message = "Skill Type (TEACH or LEARN) is required")
     private SkillType skillType;

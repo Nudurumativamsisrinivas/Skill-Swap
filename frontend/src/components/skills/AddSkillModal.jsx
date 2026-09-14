@@ -8,6 +8,7 @@ export const AddSkillModal = ({ isOpen, onClose, onSkillAdded, defaultType = 'TE
   const [skills, setSkills] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedSkillId, setSelectedSkillId] = useState('');
+  const [customSkillName, setCustomSkillName] = useState('');
   const [skillType, setSkillType] = useState(defaultType);
   const [proficiency, setProficiency] = useState('INTERMEDIATE');
   const [yearsOfExperience, setYearsOfExperience] = useState(1);
@@ -19,6 +20,10 @@ export const AddSkillModal = ({ isOpen, onClose, onSkillAdded, defaultType = 'TE
   useEffect(() => {
     if (isOpen) {
       setSkillType(defaultType);
+      setSelectedCategory('');
+      setSelectedSkillId('');
+      setCustomSkillName('');
+      setError('');
       fetchCategories();
       fetchSkills('');
     }
@@ -56,15 +61,18 @@ export const AddSkillModal = ({ isOpen, onClose, onSkillAdded, defaultType = 'TE
     e.preventDefault();
     setError('');
 
-    if (!selectedSkillId) {
-      setError('Please select a skill from the list');
+    const trimmedCustomSkill = customSkillName.trim();
+    if (!selectedSkillId && !trimmedCustomSkill) {
+      setError('Please select a skill from the list or enter a skill manually');
       return;
     }
 
     try {
       setSubmitting(true);
       await userService.addMySkill({
-        skillId: Number(selectedSkillId),
+        skillId: selectedSkillId ? Number(selectedSkillId) : null,
+        skillName: !selectedSkillId ? trimmedCustomSkill : undefined,
+        categoryId: selectedCategory ? Number(selectedCategory) : undefined,
         skillType,
         proficiency,
         yearsOfExperience: Number(yearsOfExperience),
@@ -165,8 +173,10 @@ export const AddSkillModal = ({ isOpen, onClose, onSkillAdded, defaultType = 'TE
             ) : (
               <select
                 value={selectedSkillId}
-                onChange={(e) => setSelectedSkillId(e.target.value)}
-                required
+                onChange={(e) => {
+                  setSelectedSkillId(e.target.value);
+                  if (e.target.value) setCustomSkillName('');
+                }}
                 className="w-full px-4 py-3 bg-gray-900/80 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-brand-500 transition-all text-sm"
               >
                 <option value="">-- Select a Skill --</option>
@@ -177,6 +187,23 @@ export const AddSkillModal = ({ isOpen, onClose, onSkillAdded, defaultType = 'TE
                 ))}
               </select>
             )}
+          </div>
+
+          {/* Or Enter Skill Manually */}
+          <div>
+            <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">
+              Or Enter Skill Manually
+            </label>
+            <input
+              type="text"
+              value={customSkillName}
+              onChange={(e) => {
+                setCustomSkillName(e.target.value);
+                if (e.target.value) setSelectedSkillId('');
+              }}
+              placeholder="e.g. Japanese, Docker, Figma..."
+              className="w-full px-4 py-3 bg-gray-900/80 border border-gray-800 rounded-xl text-white focus:outline-none focus:border-brand-500 transition-all text-sm"
+            />
           </div>
 
           {/* Proficiency & Experience */}

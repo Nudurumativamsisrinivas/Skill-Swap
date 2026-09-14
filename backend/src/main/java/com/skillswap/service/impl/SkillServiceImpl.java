@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -82,10 +83,35 @@ public class SkillServiceImpl implements SkillService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
-        Skill skill = skillRepository.findById(request.getSkillId())
-                .orElseThrow(() -> new ResourceNotFoundException("Skill", "id", request.getSkillId()));
+        Skill skill;
+        if (request.getSkillId() != null) {
+            skill = skillRepository.findById(request.getSkillId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Skill", "id", request.getSkillId()));
+        } else if (request.getSkillName() != null && !request.getSkillName().trim().isEmpty()) {
+            String cleanName = request.getSkillName().trim();
+            Optional<Skill> existing = skillRepository.findByNameIgnoreCase(cleanName);
+            if (existing.isPresent()) {
+                skill = existing.get();
+            } else {
+                Category category;
+                if (request.getCategoryId() != null) {
+                    category = categoryRepository.findById(request.getCategoryId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Category", "id", request.getCategoryId()));
+                } else {
+                    category = categoryRepository.findAll().stream().findFirst()
+                            .orElseThrow(() -> new BadRequestException("No categories available to associate with skill"));
+                }
+                skill = skillRepository.save(Skill.builder()
+                        .name(cleanName)
+                        .category(category)
+                        .description("Community skill: " + cleanName)
+                        .build());
+            }
+        } else {
+            throw new BadRequestException("Either a skill must be selected or entered manually.");
+        }
 
-        if (userSkillRepository.existsByUserIdAndSkillIdAndSkillType(userId, request.getSkillId(), request.getSkillType())) {
+        if (userSkillRepository.existsByUserIdAndSkillIdAndSkillType(userId, skill.getId(), request.getSkillType())) {
             throw new BadRequestException("Skill '" + skill.getName() + "' is already added to your " + request.getSkillType() + " list.");
         }
 

@@ -85,9 +85,22 @@ public class DataInitializer implements CommandLineRunner {
             skillRepository.save(Skill.builder().category(design).name("Figma").description("Modern design system creation, auto-layout, and vector graphics").build());
 
             skillRepository.save(Skill.builder().category(languages).name("Spanish Conversation").description("Fluent conversational Spanish practice and vocabulary").build());
+            skillRepository.save(Skill.builder().category(languages).name("Japanese").description("Conversational and written Japanese language practice").build());
             skillRepository.save(Skill.builder().category(music).name("Acoustic Guitar").description("Chords, fingerpicking techniques, and rhythm guitar").build());
 
             log.info("Default Categories and Skills seeded successfully.");
+        }
+
+        // Ensure "Japanese" exists in Languages & Writing category
+        if (!skillRepository.existsByName("Japanese")) {
+            categoryRepository.findByName("Languages & Writing").ifPresent(languagesCat -> {
+                skillRepository.save(Skill.builder()
+                        .category(languagesCat)
+                        .name("Japanese")
+                        .description("Conversational and written Japanese language practice")
+                        .build());
+                log.info("Seeded skill: Japanese");
+            });
         }
     }
 }

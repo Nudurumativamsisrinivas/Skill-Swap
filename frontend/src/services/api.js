@@ -24,6 +24,17 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// Helper to transform user-facing timeout error message
+const formatErrorMessage = (msg) => {
+  if (typeof msg === 'string') {
+    const lower = msg.toLowerCase();
+    if (lower.includes('time limit exceeded') || (lower.includes('timeout') && lower.includes('exceeded'))) {
+      return 'Something went wrong. Please try again.';
+    }
+  }
+  return msg;
+};
+
 // Response Interceptor: Global Exception & Token Expired Handler
 api.interceptors.response.use(
   (response) => response.data,
@@ -33,9 +44,18 @@ api.interceptors.response.use(
         localStorage.removeItem('skillswap_token');
         localStorage.removeItem('skillswap_user');
       }
-      return Promise.reject(error.response.data || { message: 'An unexpected server error occurred' });
+      const errData = error.response.data;
+      if (errData && typeof errData === 'object') {
+        const rawMessage = errData.message || 'An unexpected server error occurred';
+        return Promise.reject({ ...errData, message: formatErrorMessage(rawMessage) });
+      }
+      return Promise.reject({ message: formatErrorMessage(errData) || 'An unexpected server error occurred' });
     }
-    return Promise.reject({ message: error.message || 'Network connectivity issue' });
+    let msg = error.message;
+    if (error.code === 'ECONNABORTED' || (msg && (msg.toLowerCase().includes('time limit exceeded') || (msg.toLowerCase().includes('timeout') && msg.toLowerCase().includes('exceeded'))))) {
+      msg = 'Something went wrong. Please try again.';
+    }
+    return Promise.reject({ message: formatErrorMessage(msg) || 'Network connectivity issue' });
   }
 );
 
